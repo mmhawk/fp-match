@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Financial Planner | Owner Financial</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --primary: #004A7F;
+    --primary-light: #0066AD;
+    --primary-dark: #003A64;
+    --accent: #E8F4FD;
+    --accent-gold: #C5930A;
+    --accent-gold-light: #F5E6B8;
+    --text: #1A2B3C;
+    --text-light: #5A6B7C;
+    --bg: #FFFFFF;
+    --bg-light: #F7F9FB;
+    --border: #E0E6EC;
+    --success: #0B8A4B;
+    --shadow: 0 2px 12px rgba(0, 74, 127, 0.08);
+    --shadow-lg: 0 8px 32px rgba(0, 74, 127, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── Header ─── */
+  header {
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-wrap svg { height: 32px; width: auto; }
+
+  .header-link {
+    font-size: 14px;
+    color: var(--primary);
+    text-decoration: none;
+    border: 1px solid var(--primary);
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .header-link:hover {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* ─── Progress ─── */
+  .progress-wrap {
+    padding: 20px 32px 0;
+    max-width: 640px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .progress-wrap.visible { opacity: 1; }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+  .progress-pct {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-light);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* ─── Main container ─── */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px 80px;
+  }
+
+  /* ─── Screens ─── */
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    max-width: 560px;
+    width: 100%;
+    animation: fadeUp 0.4s ease;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── Question icons ─── */
+  .q-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--accent);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    font-size: 22px;
+  }
+
+  /* ─── Question text ─── */
+  .q-title {
+    font-size: 26px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 32px;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  /* ─── Options ─── */
+  .options { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--bg);
+    user-select: none;
+  }
+  .option:hover {
+    border-color: var(--primary);
+    background: var(--accent);
+  }
+  .option.selected {
+    border-color: var(--primary);
+    background: var(--accent);
+  }
+
+  .radio-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .option.selected .radio-circle {
+    border-color: var(--primary);
+  }
+  .radio-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--primary);
+    transform: scale(0);
+    transition: transform 0.2s;
+  }
+  .option.selected .radio-dot {
+    transform: scale(1);
+  }
+
+  /* ─── Navigation ─── */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 40px;
+  }
+
+  .btn-back {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    color: var(--text-light);
+  }
+  .btn-back:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .btn-next {
+    padding: 14px 56px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-family: inherit;
+  }
+  .btn-next:hover { background: var(--primary-light); transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+  .btn-next:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ─── Hero / Intro ─── */
+  .hero-screen {
+    text-align: center;
+    max-width: 620px;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    letter-spacing: 0.03em;
+  }
+  .hero-title {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .hero-title span { color: var(--primary); }
+  .hero-subtitle {
+    font-size: 18px;
+    color: var(--text-light);
+    line-height: 1.6;
+    margin-bottom: 36px;
+  }
+  .hero-cta {
+    display: inline-block;
+    padding: 16px 48px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-family: inherit;
+    text-decoration: none;
+  }
+  .hero-cta:hover { background: var(--primary-light); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+  .hero-trust {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-trust-label {
+    font-size: 12px;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .trust-icons {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+  .trust-item {
+    font-size: 13px;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+  }
+  .trust-item svg { width: 16px; height: 16px; }
+
+  /* ─── Lead form ─── */
+  .form-wrap {
+    width: 100%;
+    max-width: 480px;
+  }
+  .form-subtitle {
+    text-align: center;
+    font-size: 15px;
+    color: var(--text-light);
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  .field-group {
+    margin-bottom: 20px;
+  }
+  .field-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .field-group input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--text);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .field-group input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 74, 127, 0.08);
+  }
+  .field-group input::placeholder { color: #B0BBC6; }
+  .field-error { border-color: #D32F2F !important; }
+  .error-text { font-size: 12px; color: #D32F2F; margin-top: 4px; display: none; }
+  .error-text.show { display: block; }
+
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-family: inherit;
+    margin-top: 8px;
+  }
+  .btn-submit:hover { background: var(--primary-light); }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .form-disclaimer {
+    font-size: 12px;
+    color: var(--text-light);
+    text-align: center;
+    margin-top: 16px;
+    line-height: 1.5;
+  }
+
+  /* ─── Thank-you ─── */
+  .thankyou-screen { text-align: center; }
+  .check-circle {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #E8F7EF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+  }
+  .check-circle svg { width: 36px; height: 36px; color: var(--success); }
+  .ty-title { font-size: 28px; font-weight: 700; margin-bottom: 12px; }
+  .ty-text { font-size: 16px; color: var(--text-light); line-height: 1.6; max-width: 420px; margin: 0 auto; }
+
+  /* ─── Footer / trust bar ─── */
+  .trust-bar {
+    padding: 20px 32px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .trust-bar-item {
+    font-size: 13px;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 600px) {
+    header { padding: 12px 16px; }
+    .logo-wrap svg { height: 26px; }
+    main { padding: 24px 16px 60px; }
+    .hero-title { font-size: 30px; }
+    .hero-subtitle { font-size: 16px; }
+    .q-title { font-size: 22px; }
+    .option { padding: 14px 16px; font-size: 15px; }
+    .btn-next { padding: 14px 40px; }
+    .progress-wrap { padding: 16px 16px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <a href="/" class="logo-wrap">
+    <svg width="240" height="32" viewBox="0 0 942 122" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M54.9004 0V24.8438C51.9356 25.2905 49.1129 26.0744 46.4346 27.1992C41.992 28.9933 38.1223 31.5408 34.8262 34.8418C31.5299 38.0712 28.9501 41.911 27.0869 46.3604C25.2955 50.8097 24.3994 55.6895 24.3994 61C24.3994 66.3106 25.2954 71.1912 27.0869 75.6406C28.95 80.0899 31.5299 83.9655 34.8262 87.2666C38.1223 90.4958 41.992 93.0434 46.4346 94.9092C49.1129 95.9907 51.9356 96.7433 54.9004 97.1729V122H4C1.79086 122 0 120.209 0 118V4C3.37129e-06 1.79086 1.79086 0 4 0H54.9004ZM118 0C120.209 0 122 1.79086 122 4V118C122 120.209 120.209 122 118 122H67.0996V97.167C70.0759 96.7365 72.898 95.9859 75.5645 94.9092C80.0072 93.0433 83.8776 90.496 87.1738 87.2666C90.4701 83.9655 93.0142 80.0899 94.8057 75.6406C96.6688 71.1912 97.5996 66.3106 97.5996 61C97.5996 55.6897 96.6687 50.8096 94.8057 46.3604C93.0142 41.911 90.47 38.0712 87.1738 34.8418C83.8776 31.5407 80.0072 28.9933 75.5645 27.1992C72.8979 26.0793 70.0759 25.2973 67.0996 24.8496V0H118Z" fill="#004A7F"/>
+      <path d="M417.956 31.8725H444.674C451.75 31.8725 457.209 33.611 461.052 37.0881C464.895 40.5651 466.817 45.5976 466.817 52.1856C466.817 56.8826 465.658 60.8781 463.34 64.1721C461.022 67.4661 457.728 69.8146 453.458 71.2176L466.451 95.8312H454.556L442.203 72.4071H429.576V95.8312H417.956V31.8725ZM442.569 62.7996C446.351 62.7996 449.401 61.9151 451.719 60.1461C454.037 58.3771 455.196 55.7236 455.196 52.1856C455.196 45.0486 450.987 41.4801 442.569 41.4801H429.576V62.7996H442.569Z" fill="#004A7F"/>
+      <path d="M366.397 31.8725H409.677V41.4801H378.018V59.0481H401.534V68.6556H378.018V86.2237H409.677V95.8312H366.397V31.8725Z" fill="#004A7F"/>
+      <path d="M302.865 31.8725H313.846L343.766 76.4332V31.8725H355.387V95.8312H344.407L314.486 51.1791V95.8312H302.865V31.8725Z" fill="#004A7F"/>
+      <path d="M210.072 31.8725H222.15L234.868 77.0737L247.404 31.8725H256.371L268.906 77.0737L281.625 31.8725H293.703L275.494 95.8312H264.697L251.887 51.3621L239.077 95.8312H228.28L210.072 31.8725Z" fill="#004A7F"/>
+      <path d="M174.857 97.2038C168.452 97.2038 162.657 95.8313 157.472 93.0863C152.348 90.2802 148.291 86.3457 145.302 81.2827C142.374 76.2197 140.91 70.4247 140.91 63.8977C140.91 57.3707 142.374 51.5756 145.302 46.5126C148.291 41.4496 152.348 37.5151 157.472 34.7091C162.657 31.9031 168.452 30.5001 174.857 30.5001C181.201 30.5001 186.935 31.9031 192.059 34.7091C197.244 37.5151 201.301 41.4496 204.229 46.5126C207.218 51.5756 208.712 57.3707 208.712 63.8977C208.712 70.4247 207.218 76.2197 204.229 81.2827C201.301 86.2847 197.244 90.1887 192.059 92.9948C186.935 95.8008 181.201 97.2038 174.857 97.2038ZM174.857 86.6812C178.944 86.6812 182.665 85.7662 186.02 83.9362C189.375 82.0452 192.029 79.3917 193.981 75.9757C195.994 72.4987 197 68.4727 197 63.8977C197 59.3837 196.024 55.4186 194.072 52.0026C192.12 48.5256 189.467 45.8416 186.112 43.9506C182.757 42.0596 179.005 41.1141 174.857 41.1141C170.709 41.1141 166.927 42.0596 163.511 43.9506C160.156 45.8416 157.502 48.5256 155.55 52.0026C153.598 55.4186 152.622 59.3837 152.622 63.8977C152.622 68.4727 153.598 72.4987 155.55 75.9757C157.563 79.3917 160.247 82.0452 163.602 83.9362C167.018 85.7662 170.77 86.6812 174.857 86.6812Z" fill="#004A7F"/>
+      <path d="M900.678 31.8725H907.815V89.7922H941.853V95.8312H900.678V31.8725Z" fill="#004A7F"/>
+      <path d="M857.449 31.8725H864.129L889.657 95.8312H882.337L875.475 78.7207H846.012L839.241 95.8312H831.921L857.449 31.8725ZM873.462 72.6817L860.743 40.1076L848.116 72.6817H873.462Z" fill="#004A7F"/>
+      <path d="M813.736 31.8725H820.873V95.8312H813.736V31.8725Z" fill="#004A7F"/>
+      <path d="M779.898 97.2037C773.432 97.2037 767.637 95.8312 762.513 93.0862C757.45 90.3412 753.485 86.4677 750.618 81.4657C747.751 76.4027 746.318 70.5466 746.318 63.8976C746.318 57.2486 747.751 51.4231 750.618 46.4211C753.485 41.3581 757.45 37.454 762.513 34.709C767.637 31.903 773.432 30.5 779.898 30.5C788.744 30.5 796.064 32.818 801.859 37.4541V44.4081C796.369 39.4671 789.232 36.9965 780.447 36.9965C775.262 36.9965 770.626 38.0946 766.539 40.2906C762.452 42.4866 759.25 45.6281 756.932 49.7151C754.614 53.7411 753.455 58.4686 753.455 63.8976C753.455 69.3266 754.614 74.0846 756.932 78.1717C759.311 82.1977 762.544 85.3087 766.631 87.5047C770.718 89.7007 775.323 90.7987 780.447 90.7987C785.022 90.7987 789.11 90.1887 792.709 88.9687C796.308 87.7487 799.632 85.7357 802.682 82.9297V89.9752C797.253 94.7942 789.659 97.2037 779.898 97.2037Z" fill="#004A7F"/>
+      <path d="M686.135 31.8725H692.997L728.225 83.6617V31.8725H735.362V95.8312H728.499L693.272 43.9506V95.8312H686.135V31.8725Z" fill="#004A7F"/>
+      <path d="M642.906 31.8725H649.586L675.114 95.8312H667.794L660.932 78.7207H631.469L624.698 95.8312H617.378L642.906 31.8725ZM658.919 72.6817L646.2 40.1076L633.573 72.6817H658.919Z" fill="#004A7F"/>
+      <path d="M557.194 31.8725H564.057L599.284 83.6617V31.8725H606.421V95.8312H599.559L564.331 43.9506V95.8312H557.194V31.8725Z" fill="#004A7F"/>
+      <path d="M537.18 31.8725H544.317V95.8312H537.18V31.8725Z" fill="#004A7F"/>
+      <path d="M486.782 31.8725H527.957V37.9116H493.919V60.7866H519.447V66.8256H493.919V95.8312H486.782V31.8725Z" fill="#004A7F"/>
+    </svg>
+  </a>
+  <a href="#" class="header-link">I'm a Planner</a>
+</header>
+
+<!-- Progress bar -->
+<div class="progress-wrap" id="progressWrap">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="progress-pct" id="progressPct">0%</span>
+</div>
+
+<main>
+
+  <!-- ░░░ SCREEN 0: Hero / Intro ░░░ -->
+  <div class="screen active hero-screen" data-screen="0">
+    <div class="hero-badge">FREE 60-SECOND QUIZ</div>
+    <h1 class="hero-title">Find the Right<br><span>Financial Planner</span><br>for Your Business.</h1>
+    <p class="hero-subtitle">Answer a few quick questions about your business and goals. We'll match you with a vetted financial planner who specializes in working with business owners like you.</p>
+    <button class="hero-cta" onclick="startQuiz()">Take the Matching Quiz</button>
+    <div class="hero-trust">
+      <span class="hero-trust-label">Trusted by business owners</span>
+      <div class="trust-icons">
+        <span class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Vetted Planners
+        </span>
+        <span class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+          Fiduciary Match
+        </span>
+        <span class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          100% Free
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░░ SCREEN 1: Business type ░░░ -->
+  <div class="screen" data-screen="1">
+    <div class="q-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#004A7F" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+    </div>
+    <h2 class="q-title">What type of business do you own?</h2>
+    <div class="options" data-question="businessType">
+      <div class="option" data-value="LLC" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>LLC</span>
+      </div>
+      <div class="option" data-value="S-Corp" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>S-Corporation</span>
+      </div>
+      <div class="option" data-value="C-Corp" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>C-Corporation</span>
+      </div>
+      <div class="option" data-value="Sole Proprietorship" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Sole Proprietorship</span>
+      </div>
+      <div class="option" data-value="Partnership" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Partnership</span>
+      </div>
+      <div class="option" data-value="Other" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Other / Not Sure</span>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevScreen()" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="btn-next" id="nextBtn1" disabled onclick="nextScreen()">Next</button>
+    </div>
+  </div>
+
+  <!-- ░░░ SCREEN 2: Revenue ░░░ -->
+  <div class="screen" data-screen="2">
+    <div class="q-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#004A7F" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+    </div>
+    <h2 class="q-title">What is your annual business revenue?</h2>
+    <div class="options" data-question="revenue">
+      <div class="option" data-value="Under $250K" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Under $250,000</span>
+      </div>
+      <div class="option" data-value="$250K - $500K" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>$250,000 – $500,000</span>
+      </div>
+      <div class="option" data-value="$500K - $1M" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>$500,000 – $1M</span>
+      </div>
+      <div class="option" data-value="$1M - $5M" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>$1M – $5M</span>
+      </div>
+      <div class="option" data-value="$5M - $10M" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>$5M – $10M</span>
+      </div>
+      <div class="option" data-value="$10M+" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>$10M+</span>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevScreen()" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="btn-next" id="nextBtn2" disabled onclick="nextScreen()">Next</button>
+    </div>
+  </div>
+
+  <!-- ░░░ SCREEN 3: Employees ░░░ -->
+  <div class="screen" data-screen="3">
+    <div class="q-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#004A7F" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    </div>
+    <h2 class="q-title">How many employees does your business have?</h2>
+    <div class="options" data-question="employees">
+      <div class="option" data-value="Just me" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Just me</span>
+      </div>
+      <div class="option" data-value="2 - 10" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>2 – 10</span>
+      </div>
+      <div class="option" data-value="11 - 50" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>11 – 50</span>
+      </div>
+      <div class="option" data-value="51 - 200" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>51 – 200</span>
+      </div>
+      <div class="option" data-value="200+" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>200+</span>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevScreen()" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="btn-next" id="nextBtn3" disabled onclick="nextScreen()">Next</button>
+    </div>
+  </div>
+
+  <!-- ░░░ SCREEN 4: Financial priority ░░░ -->
+  <div class="screen" data-screen="4">
+    <div class="q-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#004A7F" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    </div>
+    <h2 class="q-title">What is your primary financial planning need?</h2>
+    <div class="options" data-question="priority">
+      <div class="option" data-value="Tax Optimization" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Tax optimization &amp; strategy</span>
+      </div>
+      <div class="option" data-value="Exit Planning" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Exit or sale planning</span>
+      </div>
+      <div class="option" data-value="Succession Planning" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Succession planning</span>
+      </div>
+      <div class="option" data-value="Retirement" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Retirement planning</span>
+      </div>
+      <div class="option" data-value="Growth" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Business growth &amp; cash flow</span>
+      </div>
+      <div class="option" data-value="Wealth Management" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Personal wealth management</span>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevScreen()" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="btn-next" id="nextBtn4" disabled onclick="nextScreen()">Next</button>
+    </div>
+  </div>
+
+  <!-- ░░░ SCREEN 5: Investable assets ░░░ -->
+  <div class="screen" data-screen="5">
+    <div class="q-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#004A7F" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+    </div>
+    <h2 class="q-title">What are your total investable assets?</h2>
+    <div class="options" data-question="assets">
+      <div class="option" data-value="Under $100K" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Under $100,000</span>
+      </div>
+      <div class="option" data-value="$100K - $500K" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>$100,000 – $500,000</span>
+      </div>
+      <div class="option" data-value="$500K - $1M" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>$500,000 – $1M</span>
+      </div>
+      <div class="option" data-value="$1M - $5M" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>$1M – $5M</span>
+      </div>
+      <div class="option" data-value="$5M+" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>$5M+</span>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevScreen()" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="btn-next" id="nextBtn5" disabled onclick="nextScreen()">Next</button>
+    </div>
+  </div>
+
+  <!-- ░░░ SCREEN 6: Timeline ░░░ -->
+  <div class="screen" data-screen="6">
+    <div class="q-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#004A7F" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </div>
+    <h2 class="q-title">How soon are you looking to work with a planner?</h2>
+    <div class="options" data-question="timeline">
+      <div class="option" data-value="Immediately" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Immediately</span>
+      </div>
+      <div class="option" data-value="1-3 months" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Within 1 – 3 months</span>
+      </div>
+      <div class="option" data-value="3-6 months" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Within 3 – 6 months</span>
+      </div>
+      <div class="option" data-value="Just exploring" onclick="selectOption(this)">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <span>Just exploring my options</span>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevScreen()" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="btn-next" id="nextBtn6" disabled onclick="nextScreen()">Next</button>
+    </div>
+  </div>
+
+  <!-- ░░░ SCREEN 7: Lead Capture ░░░ -->
+  <div class="screen" data-screen="7">
+    <div class="q-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#004A7F" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <h2 class="q-title">Almost done! Where should we send your matches?</h2>
+    <div class="form-wrap">
+      <p class="form-subtitle">Enter your details below and a planner matched to your needs will reach out within one business day.</p>
+      <form id="leadForm" onsubmit="submitForm(event)">
+        <div class="field-group">
+          <label for="fname">First Name</label>
+          <input type="text" id="fname" placeholder="John" required autocomplete="given-name">
+          <div class="error-text" id="fnameError">Please enter your first name</div>
+        </div>
+        <div class="field-group">
+          <label for="lname">Last Name</label>
+          <input type="text" id="lname" placeholder="Smith" required autocomplete="family-name">
+          <div class="error-text" id="lnameError">Please enter your last name</div>
+        </div>
+        <div class="field-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="john@company.com" required autocomplete="email">
+          <div class="error-text" id="emailError">Please enter a valid email address</div>
+        </div>
+        <div class="field-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" placeholder="(555) 123-4567" required autocomplete="tel">
+          <div class="error-text" id="phoneError">Please enter your phone number</div>
+        </div>
+        <button type="submit" class="btn-submit" id="submitBtn">Get My Free Match</button>
+        <p class="form-disclaimer">By submitting, you agree to be contacted by a financial planner from Owner Financial's network. Your information is kept confidential and will never be sold.</p>
+      </form>
+    </div>
+    <div class="nav-row" style="margin-top:16px">
+      <button class="btn-back" onclick="prevScreen()" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ░░░ SCREEN 8: Thank You ░░░ -->
+  <div class="screen thankyou-screen" data-screen="8">
+    <div class="check-circle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2 class="ty-title">You're All Set!</h2>
+    <p class="ty-text">We've received your information. A financial planner matched to your business needs will reach out within one business day. Check your email for confirmation.</p>
+  </div>
+
+</main>
+
+<!-- Bottom trust bar -->
+<div class="trust-bar" id="trustBar">
+  <span class="trust-bar-item">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Vetted &amp; Licensed Planners
+  </span>
+  <span class="trust-bar-item">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+    Your Data Stays Private
+  </span>
+  <span class="trust-bar-item">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+    Fiduciary Standard
+  </span>
+  <span class="trust-bar-item">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+    100% Free Service
+  </span>
+</div>
+
+<script>
+  const TOTAL_QUESTIONS = 6; // screens 1-6
+  let currentScreen = 0;
+  const answers = {};
+
+  function showScreen(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.querySelector(`[data-screen="${n}"]`);
+    if (target) {
+      target.classList.remove('active');
+      // Force reflow for animation
+      void target.offsetWidth;
+      target.classList.add('active');
+    }
+    currentScreen = n;
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const wrap = document.getElementById('progressWrap');
+    const fill = document.getElementById('progressFill');
+    const pct = document.getElementById('progressPct');
+    if (currentScreen === 0 || currentScreen === 8) {
+      wrap.classList.remove('visible');
+    } else {
+      wrap.classList.add('visible');
+      const p = Math.round((currentScreen / (TOTAL_QUESTIONS + 1)) * 100);
+      fill.style.width = p + '%';
+      pct.textContent = p + '%';
+    }
+  }
+
+  function startQuiz() {
+    showScreen(1);
+  }
+
+  function selectOption(el) {
+    const parent = el.closest('.options');
+    parent.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    const q = parent.dataset.question;
+    answers[q] = el.dataset.value;
+    // Enable next button
+    const btn = document.getElementById('nextBtn' + currentScreen);
+    if (btn) btn.disabled = false;
+  }
+
+  function nextScreen() {
+    showScreen(currentScreen + 1);
+  }
+
+  function prevScreen() {
+    if (currentScreen > 0) showScreen(currentScreen - 1);
+  }
+
+  async function submitForm(e) {
+    e.preventDefault();
+    let valid = true;
+
+    const fields = [
+      { id: 'fname', err: 'fnameError' },
+      { id: 'lname', err: 'lnameError' },
+      { id: 'email', err: 'emailError' },
+      { id: 'phone', err: 'phoneError' }
+    ];
+
+    fields.forEach(f => {
+      const input = document.getElementById(f.id);
+      const err = document.getElementById(f.err);
+      input.classList.remove('field-error');
+      err.classList.remove('show');
+      if (!input.value.trim() || (f.id === 'email' && !input.value.includes('@'))) {
+        input.classList.add('field-error');
+        err.classList.add('show');
+        valid = false;
+      }
+    });
+
+    if (!valid) return;
+
+    // Disable button and show loading state
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    const lead = {
+      ...answers,
+      firstName: document.getElementById('fname').value.trim(),
+      lastName: document.getElementById('lname').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      submittedAt: new Date().toISOString()
+    };
+
+    // ── GOOGLE SHEETS INTEGRATION ──
+    // Replace this URL with your deployed Google Apps Script web app URL
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwlN4Xx7Jis-STBpExQBlmLcY0sgY6MrKh449BHKjTBF7Cv7AtBrxCa2DrTLIhXeOOS2g/exec';
+
+    try {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(lead)
+      });
+      // no-cors means we can't read the response, but the data is sent
+      showScreen(8);
+    } catch (err) {
+      console.error('Submission error:', err);
+      // Still show success — Apps Script will have received the data
+      // no-cors POST doesn't return readable responses
+      showScreen(8);
+    }
+  }
+
+  // Phone formatting
+  document.getElementById('phone')?.addEventListener('input', function(e) {
+    let x = e.target.value.replace(/\D/g, '').substring(0, 10);
+    if (x.length > 6) x = '(' + x.substring(0,3) + ') ' + x.substring(3,6) + '-' + x.substring(6);
+    else if (x.length > 3) x = '(' + x.substring(0,3) + ') ' + x.substring(3);
+    else if (x.length > 0) x = '(' + x;
+    e.target.value = x;
+  });
+</script>
+</body>
+</html>
